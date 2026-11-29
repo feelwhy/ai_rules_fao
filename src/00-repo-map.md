@@ -39,9 +39,9 @@ Edit the tree `env-serie.sh` prints. A fix in another checkout does not reach th
 
 ## Manifest version policy (hub)
 
-- **tools**: `11-manifest-version`.
+- **tools**: a fix that ships in a release bumps the last number of `__manifest__.py` `version` on each serie, together with `exact_version`, unless the owner explicitly says not to (`11-manifest-version`). No release and no explicit ask: leave `version` alone.
 - **faotools_env** `env_master`: bump when shipping a live upgrade.
-- **odoo-apps-addons**: read-only for us (`02-repo-boundaries`).
+- **odoo-apps-addons**: read-only. Do not edit its `__manifest__.py` (`02-repo-boundaries`).
 
 ## Who owns rules
 

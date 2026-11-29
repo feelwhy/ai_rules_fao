@@ -176,7 +176,7 @@ check after every later `Gx.9` merge and after every lockstep walk fix.
 `Fx` repeats the port against the released serie and adds translations
 (`Fx.3`, diff-driven) and the publication drafts (`Fx.6`, `Fx.7`). The same
 `Fx` pass **re-prefixes** each module's manifest `version` to `20.0.` + the tail
-that `Gx.3` left unprefixed — that is the one bump `11-manifest-version` allows.
+that `Gx.3` left unprefixed. That re-prefix is the port exception in `11-manifest-version`, not a bump of the tail.
 
 **The `Fx.6` migration release lists substantial changes only.** Its `description` is the flag
 line ("The app is published to version 20.") plus one line for each change a customer would

@@ -12,6 +12,7 @@ alwaysApply: true
 - Treat live data as production data: do not expose secrets, tokens, customer-private details, or raw sensitive payloads in chat.
 - If code and live behavior disagree, consider whether the module has not been upgraded, a view was customized in the database, or cached/generated content is stale.
 - App releases (`module.release`): follow the skill `33-faotools-release`, which reads article 2137. Do not invent a parallel publish path.
+- A fix plan for a faotools.com ticket starts from the ticket. Read `ai_analysis`, `ai_fix_prompt`, the description, and the chatter notes before writing a plan. If a plan is already there, retell it and check it (series, coverage). Do not write a new one. Every serie the owner named must be in the plan; a missing one is a wrong plan. "Above N" from the owner includes N (ticket 10716, 2026-11-29: every serie from 17.0).
 
 ## Files: upload them yourself
 

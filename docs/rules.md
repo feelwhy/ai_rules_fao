@@ -41,9 +41,9 @@ Edit the tree `env-serie.sh` prints. A fix in another checkout does not reach th
 
 ## Manifest version policy (hub)
 
-- **tools**: `11-manifest-version`.
+- **tools**: a fix that ships in a release bumps the last number of `__manifest__.py` `version` on each serie, together with `exact_version`, unless the owner explicitly says not to (`11-manifest-version`). No release and no explicit ask: leave `version` alone.
 - **faotools_env** `env_master`: bump when shipping a live upgrade.
-- **odoo-apps-addons**: read-only for us (`02-repo-boundaries`).
+- **odoo-apps-addons**: read-only. Do not edit its `__manifest__.py` (`02-repo-boundaries`).
 
 ## Who owns rules
 
@@ -152,7 +152,7 @@ We do not change `odoo-apps-addons`. Its developer does. Incident 2026-11-21: a 
 - Do not copy its files onto master, the worker, or a container by hand (`rsync`, `docker cp`, editing a volume).
 - Reading is allowed: diagnose, cite `path:line`, run its tests in local Docker.
 - A fix that seems to need it: write the task for the developer (symptom, how to reproduce, proposed change, series) and hand it to the owner. Stop there.
-- The developer does not bump a module `version`. We do, through the release (`33-faotools-release`). New stored fields with no version bump are normal: not a developer mistake and not a task for them. A live update runs `-u` for every module whose files changed, not by version (`faotools_env` `redeploy-verify-live.mdc`).
+- Do not edit its `__manifest__.py` `version`. A release bumps `version` only in `tools` `__manifest__.py` (`11-manifest-version`); here only `exact_version` on faotools.com moves (`33-faotools-release`). New stored fields with no version bump are normal: not a developer mistake and not a task for them. A live update runs `-u` for every module whose files changed, not by version (`faotools_env` `redeploy-verify-live.mdc`).
 - This outranks any other rule that lists `odoo-apps-addons` as editable or in a commit scope. A `module.release` on faotools.com is a live record, not a repo edit, and stays under `33-release-gates`.
 
 ## Commit / push scope (no repo named)
@@ -205,7 +205,7 @@ _Apps-store packaging, metadata, and installability expectations for tools modul
 # Apps Store Metadata
 - Keep manifests valid Python dictionaries accepted by Odoo 19.
 - Preserve `name`, `summary`, `description`, `author`, `website`, `license`, `price`, `currency`, `images`, and `live_test_url` unless explicitly changing listing metadata.
-- Version format is `<serie>.x.y.z`; never change `version` unless the user explicitly requests a bump (see `11-manifest-version`). During a 19 → 20 port the saas stand-in takes an **unprefixed** version (`1.3.33`) because `check_version` compares to `saas~19.4` — see `ai_rules` `22-migrate-v19-to-v20` **Manifest version**.
+- Version format is `<serie>.x.y.z`. A release bumps the last number on each serie together with `exact_version`, unless the owner explicitly says not to; with no release and no explicit request, leave `version` alone (`11-manifest-version`). During a 19 → 20 port the saas stand-in takes an **unprefixed** version (`1.3.33`) because `check_version` compares to `saas~19.4` — see `ai_rules` `22-migrate-v19-to-v20` **Manifest version**.
 
 # Module Independence
 - A top-level add-on must install with only its manifest dependencies and standard Odoo/Enterprise modules.
@@ -224,17 +224,18 @@ _Apps-store packaging, metadata, and installability expectations for tools modul
 
 ## 11-manifest-version
 
-_Never change tools module manifest version unless the user explicitly requests it_
+_Bump the tools manifest version with a release; otherwise leave it_
 
 # Manifest Version
 
-- **Never** modify the `version` field in any `__manifest__.py` under `tools/` unless the user explicitly asks. Editing dependencies, assets, data, or metadata is not that ask.
+- A fix that ships in a release bumps the last number of `version` in each serie's `tools` `__manifest__.py`, together with that release's `exact_version`, unless the owner explicitly says not to (`33-faotools-release`). Do not invent an extra number. That bump is not a rule break (ticket 10716, `cloud_base`, 2026-11-29).
+- With no release and no explicit request, do not touch `version`. Editing dependencies, assets, data, or metadata is not that request.
 - **Port exception (19 → 20 only):** during the saas-19.4 stand-in (`Gx.3`), drop the
   serie prefix (`19.0.1.3.33` → `1.3.33`) so `check_version` does not set
   `installable=False` on `saas~19.4`. At `Fx` / phase 8, on real 20.0, write
   `20.0.` + that same tail. Do not invent a fourth number. See `ai_rules`
   `22-migrate-v19-to-v20` **Manifest version**.
-- “Make / publish a release” bumps `module.description.exact_version` on faotools.com (`33-faotools-release`). Do not bump the local `__manifest__.py` unless the user also asks for that.
+- `odoo-apps-addons` stays read-only (`02-repo-boundaries`). Do not edit its `__manifest__.py`. The release still bumps `exact_version` on faotools.com.
 
 ## 12-boolean-settings
 
@@ -602,6 +603,7 @@ _Live faOtools MCP usage for production truth on faotools.com_
 - Treat live data as production data: do not expose secrets, tokens, customer-private details, or raw sensitive payloads in chat.
 - If code and live behavior disagree, consider whether the module has not been upgraded, a view was customized in the database, or cached/generated content is stale.
 - App releases (`module.release`): follow the skill `33-faotools-release`, which reads article 2137. Do not invent a parallel publish path.
+- A fix plan for a faotools.com ticket starts from the ticket. Read `ai_analysis`, `ai_fix_prompt`, the description, and the chatter notes before writing a plan. If a plan is already there, retell it and check it (series, coverage). Do not write a new one. Every serie the owner named must be in the plan; a missing one is a wrong plan. "Above N" from the owner includes N (ticket 10716, 2026-11-29: every serie from 17.0).
 
 ## Files: upload them yourself
 
@@ -1054,7 +1056,7 @@ https://faotools.com/odoo/knowsystem/2137
 3. Stop unless that record is active and its section is `AI` (id 157).
 4. Read `description` and follow it.
 
-If the host MCP tool returns needs auth or Unauthorized, do not stop and do not ask the owner to log in. Connect using faotools_env `.cursor/rules/redeploy-verify-live.mdc` (MCP session) and call MCP directly. Stop only when that path also fails to make a working call, or the read does not return one active record in section `AI`. Do not reconstruct the steps. The bans in `33-release-gates`, `18-xml-translate-html`, and `11-manifest-version` still apply; they are enough to refuse a write.
+If the host MCP tool returns needs auth or Unauthorized, do not stop and do not ask the owner to log in. Connect using faotools_env `.cursor/rules/redeploy-verify-live.mdc` (MCP session) and call MCP directly. Stop only when that path also fails to make a working call, or the read does not return one active record in section `AI`. Do not reconstruct the steps. The bans in `33-release-gates`, `18-xml-translate-html`, and `11-manifest-version` still apply; they are enough to refuse a write. A `tools` release includes the last-number bump of `__manifest__.py` `version` on each serie, together with `exact_version`, unless the owner explicitly says not to. That bump is not a refused write. `odoo-apps-addons` stays read-only.
 
 ## 33-release-gates
 
@@ -1064,11 +1066,11 @@ _Live faotools.com release bans that stay in every chat_
 
 These bans apply even when the user did not say “publish a release”. The sequence, HTML samples, notes, YAML, and the translation step are KnowSystem article 2137 (`AI`), reached through the skill `33-faotools-release`. Read that article before any `module.release` write.
 
-- Scope is apps in `tools` and `odoo-apps-addons` only. Refuse a release of an app from `support`, `life`, `system`, or `faotools_env`. A prepublication (`prepublish=True`) is only for a substantive change of the description: features, guidelines, alerts. A change of `exact_version`, or the release alone, is written straight on the public description, with no prepublication. When a substantive change is planned, create the prepublication in the same step as those edits; never an empty copy (ai_mcp_server 20.0 prepublication 1347, 2026-11-26, held only `exact_version` 1.2.9). Then edit only that prepublication and stop for the owner before apply. The stop message says where and what to check: the prepublication page URL (`website_absolute_url` of the prepublication), and for each change the section heading on that page and the old -> new sentence. "Check the prepublication" alone is not a stop message (prepublication 1347, 2026-11-26). Do not bump `__manifest__.py` (`11-manifest-version`).
+- Scope is apps in `tools` and `odoo-apps-addons` only. Refuse a release of an app from `support`, `life`, `system`, or `faotools_env`. A prepublication (`prepublish=True`) is only for a substantive change of the description: features, guidelines, alerts. A change of `exact_version`, or the release alone, is written straight on the public description, with no prepublication. When a substantive change is planned, create the prepublication in the same step as those edits; never an empty copy (ai_mcp_server 20.0 prepublication 1347, 2026-11-26, held only `exact_version` 1.2.9). Then edit only that prepublication and stop for the owner before apply. The stop message says where and what to check: the prepublication page URL (`website_absolute_url` of the prepublication), and for each change the section heading on that page and the old -> new sentence. "Check the prepublication" alone is not a stop message (prepublication 1347, 2026-11-26). On each serie that gets this release, bump the last number of `version` in `tools` `__manifest__.py` together with `exact_version`, unless the owner explicitly says not to (`11-manifest-version`). Do not edit `odoo-apps-addons` `__manifest__.py`.
 - `commit_ids` are linked after publish (article 2137 steps 4–5). After writing them, read the release back and report the count from that read. A count that was not read back is not reported (releases 1275 and 1276, 2026-11-26, were reported with 7 and 8 linked commits while `commit_ids` were empty).
 - A new serie: the changelog is published while the page is still hidden, then the page is made public. A public page with an empty changelog is a failed release.
-- No serie named: release on every public serie whose branch has the change. Do not ask which serie. Each major serie bumps its own `exact_version` tail.
-- Bump only the last number of `exact_version`. Only the migration release to a new major serie copies the tail of the previous serie. Do not invent an extra number.
+- No serie named: release on every public serie whose branch has the change. Do not ask which serie. Each major serie bumps its own `exact_version` tail and, for `tools`, the last number of `__manifest__.py` `version`.
+- Bump only the last number of `exact_version`, and the same last number of `tools` `__manifest__.py` `version`. Only the migration release to a new major serie copies the tail of the previous serie. Do not invent an extra number.
 - Do not call Quick GitHub Update (`action_update_in_github_quick` / `action_update_in_github`) through MCP. That call commits per module and aborts the MCP transaction.
 - Do not call `action_get_commits` through MCP either. It also commits, even when GitHub fails. Run it in `odoo shell` (article 2137).
 - “Published” is allowed only after the live page for every shipped language has no new English sentence. A filled `.po` is not that (Appointments `1.3.33`, 2026-09-10, `/ru/` stayed English). A loader return code is not that. An encoding error in the shell payload means rewrite the payload and apply again (2026-09-28). Stop only when the user explicitly says to skip translations.
@@ -1327,7 +1329,7 @@ New Python loaders: idempotency case in `odootools_demo/tests/test_demo_template
 
 ## Releases
 
-One `module.release` per module whose **demo** changed, `exact_version` last number +1, note confirmed first (`33-faotools-release`). Do not bump local `tools` `__manifest__.py` `version` (`11-manifest-version`). Merge `19_demo` → `19.0` only when publishing.
+One `module.release` per module whose **demo** changed: `exact_version` last number +1, and the same last-number bump of `tools` `__manifest__.py` `version` on each serie, unless the owner explicitly says not to (`33-faotools-release`, `11-manifest-version`). Note confirmed first. Merge `19_demo` → `19.0` only when publishing.
 
 ## Screenshot seed (side-goal)
 
@@ -1709,7 +1711,7 @@ check after every later `Gx.9` merge and after every lockstep walk fix.
 `Fx` repeats the port against the released serie and adds translations
 (`Fx.3`, diff-driven) and the publication drafts (`Fx.6`, `Fx.7`). The same
 `Fx` pass **re-prefixes** each module's manifest `version` to `20.0.` + the tail
-that `Gx.3` left unprefixed — that is the one bump `11-manifest-version` allows.
+that `Gx.3` left unprefixed. That re-prefix is the port exception in `11-manifest-version`, not a bump of the tail.
 
 **The `Fx.6` migration release lists substantial changes only.** Its `description` is the flag
 line ("The app is published to version 20.") plus one line for each change a customer would

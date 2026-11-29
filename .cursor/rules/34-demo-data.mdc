@@ -252,7 +252,7 @@ New Python loaders: idempotency case in `odootools_demo/tests/test_demo_template
 
 ## Releases
 
-One `module.release` per module whose **demo** changed, `exact_version` last number +1, note confirmed first (`33-faotools-release`). Do not bump local `tools` `__manifest__.py` `version` (`11-manifest-version`). Merge `19_demo` → `19.0` only when publishing.
+One `module.release` per module whose **demo** changed: `exact_version` last number +1, and the same last-number bump of `tools` `__manifest__.py` `version` on each serie, unless the owner explicitly says not to (`33-faotools-release`, `11-manifest-version`). Note confirmed first. Merge `19_demo` → `19.0` only when publishing.
 
 ## Screenshot seed (side-goal)
 
