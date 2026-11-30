@@ -18,24 +18,24 @@ Copy, HTML structure, and the prepublication itself: the skill `30-prepublishmen
 
 Order is mandatory:
 
-1. **Enterprise stand** — always `demo<N>e` (e.g. `env-up.sh demo19e`), never community `demo<N>`, even when the module runs without enterprise. One frame for several series is still taken on enterprise. Incident 2026-11-30: `odoo_menu_management` app favicon was captured on community demo19 and recaptured.
-2. **Install stack** — on that enterprise stand, every app the shots need (`contacts`, `crm`, `sale_management`, `account`, target module(s), Lost Messages app when routing shots are planned).
+1. **Enterprise stand** — `demo<N>e` (e.g. `env-up.sh demo19e`). Another rule may name a different enterprise stand (`36-major-version-port` `fx8_<group>e`; Cloud Storage `cloud20`). Do not capture on community `demo<N>`, even when the module runs without enterprise. One frame for several series is still taken on enterprise. Incident 2026-11-30: `odoo_menu_management` app favicon was captured on community demo19 and recaptured.
+2. **Install stack** — `env-up.sh <stand> --install <modules>` (`--install` runs `odoo -i` before serving) for every app the shots need (`contacts`, `crm`, `sale_management`, `account`, target module(s), Lost Messages app when routing shots are planned).
 3. **Enable every product toggle** — all suite + dependency settings ON (see *Demo data requirements*).
-4. **Seed rich demo data** — run `support/devops/seed_screenshot_env.py` (extend it when the shot plan needs more records). Minimal/empty seed is **not** acceptable for suite modules.
+4. **Seed rich demo data** — `support/devops/seed_screenshot_env.py --url <url> --db <db>` (extend it when the shot plan needs more records). The script defaults to the old community stand (`--url http://127.0.0.1:8020`, `--db screenshot_suite_19`; `support/devops/seed_screenshot_env.py:495-496`). Pass the URL and database that `env-up.sh` prints for this stand. For `demo19e` that is database `odooallapps19e.odootools.com` and port `18191` (`faotools_env/local/lib/common.sh`). `demo<N>e` is a shared database: before seed or capture, follow `07-parallel-sessions` and check the stand is free. Minimal/empty seed is **not** acceptable for suite modules.
 5. **Verify assets & icons** — app switcher, systray, and field widgets must render real icons (see *Web assets & app icons*). **Block capture** if the home-menu shows the generic wireframe cube or repeated `default_icon_app.png` tiles.
 6. **Walk the shot plan** — manually or via a dry-run checklist: every planned PNG must have its target view open, populated, and the feature control visible *before* automating capture.
-7. **Only then capture** — Selenium/`capture_suite_screenshots.py`.
+7. **Only then capture** — Selenium/`capture_suite_screenshots.py` with the same `--url` and `--db`. Its defaults are the same community stand (`capture_suite_screenshots.py:682-683`).
 
 If demo seeding or asset warmup is incomplete, **stop and fix seed/scripts first** — never ship “placeholder” screenshots and iterate later.
 
 # Capture Pipeline (local Odoo + headless Chrome)
 
-1. Start the enterprise stand from the hard gate (`env-up.sh demo<N>e`). `support/devops/docker-compose.screenshot.19.yml` and `setup_screenshot_stack.sh` run community Odoo — do not capture there.
-2. Install the target module(s) on that stand. Do not fall back to a host `odoo-bin` (host Python lacks Odoo's deps such as `passlib`).
+1. Start the enterprise stand from the hard gate (`env-up.sh demo<N>e`, or the enterprise stand another rule names). `support/devops/docker-compose.screenshot.19.yml` and `setup_screenshot_stack.sh` run community Odoo — do not capture there.
+2. Install the target module(s) with `env-up.sh <stand> --install <modules>`. Do not fall back to a host `odoo-bin` (host Python lacks Odoo's deps such as `passlib`).
 3. Complete the **demo gate** above (enterprise stand → install apps → enable toggles → seed → verify icons → walk shot plan).
 4. Drive headless `google-chrome` via Selenium (`pip install selenium` in a local venv, e.g. `/tmp/screenshot-venv`) to log in and open each view/action, then `driver.save_screenshot(...)`.
 5. Run **QA reject checks** on every PNG before upload (see below).
-6. Reference scripts: `support/devops/seed_screenshot_env.py`, `support/devops/capture_suite_screenshots.py`, `support/devops/apply_screenshot_legends.py`.
+6. Reference scripts: `support/devops/seed_screenshot_env.py`, `support/devops/capture_suite_screenshots.py`, `support/devops/apply_screenshot_legends.py`. Always pass `--url` and `--db` from the `env-up` printout; seed and capture default to port `8020` and database `screenshot_suite_19`.
 
 # Demo data requirements (rich consultant demo, not smoke test)
 
@@ -130,7 +130,7 @@ Workflow:
 2. Read existing `module.pic` rows and sibling published versions (same or better coverage).
 3. Build a **shot plan table** (feature → PNG → name → alt_name → seed prerequisites) and get alignment before capture.
 4. **Minimum:** at least **one strong screenshot per feature section**, plus native suite-only surfaces not covered by dependency duplicates.
-5. **Dependency reuse:** duplicate published dependency PNGs only when quality is good **and** `alt_name`/feature mapping still fits; otherwise **re-capture** in the suite demo DB with proper icons and data.
+5. **Dependency reuse:** duplicate published dependency PNGs only when quality is good **and** `alt_name`/feature mapping still fits; otherwise **re-capture** on the enterprise stand with proper icons and data.
 6. Link each new `module.pic` to a `feature_id` when the feature section exists.
 
 Standalone modules (`odoo_email_from`, `email_suite_accounting`): cover each major settings/list/wizard surface described in their own prepublishments.
