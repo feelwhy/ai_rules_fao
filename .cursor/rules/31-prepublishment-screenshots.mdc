@@ -8,7 +8,7 @@ Copy, HTML structure, and the prepublication itself: the skill `30-prepublishmen
 # Screenshot Source: Real UI, Never Generated Images
 
 - Never use image-generation tools (e.g. `GenerateImage`) for app-store screenshots. They are not real UI and must not be uploaded as `module.pic`/`module.description` assets.
-- Capture screenshots from an actual running local Odoo instance showing the real views of the module being described.
+- Capture screenshots from the enterprise stand in the hard gate below, showing the real views of the module being described.
 
 # Hard gate: demo environment BEFORE any capture
 
@@ -16,29 +16,28 @@ Copy, HTML structure, and the prepublication itself: the skill `30-prepublishmen
 
 Order is mandatory:
 
-1. **Install stack** — docker compose screenshot DB + all apps the shots need (`contacts`, `crm`, `sale_management`, `account`, target module(s), Lost Messages app when routing shots are planned).
-2. **Enable every product toggle** — all suite + dependency settings ON (see *Demo data requirements*).
-3. **Seed rich demo data** — run `support/devops/seed_screenshot_env.py` (extend it when the shot plan needs more records). Minimal/empty seed is **not** acceptable for suite modules.
-4. **Verify assets & icons** — app switcher, systray, and field widgets must render real icons (see *Web assets & app icons*). **Block capture** if the home-menu shows the generic wireframe cube or repeated `default_icon_app.png` tiles.
-5. **Walk the shot plan** — manually or via a dry-run checklist: every planned PNG must have its target view open, populated, and the feature control visible *before* automating capture.
-6. **Only then capture** — Selenium/`capture_suite_screenshots.py`.
+1. **Enterprise stand** — always `demo<N>e` (e.g. `env-up.sh demo19e`), never community `demo<N>`, even when the module runs without enterprise. One frame for several series is still taken on enterprise. Incident 2026-11-30: `odoo_menu_management` app favicon was captured on community demo19 and recaptured.
+2. **Install stack** — on that enterprise stand, every app the shots need (`contacts`, `crm`, `sale_management`, `account`, target module(s), Lost Messages app when routing shots are planned).
+3. **Enable every product toggle** — all suite + dependency settings ON (see *Demo data requirements*).
+4. **Seed rich demo data** — run `support/devops/seed_screenshot_env.py` (extend it when the shot plan needs more records). Minimal/empty seed is **not** acceptable for suite modules.
+5. **Verify assets & icons** — app switcher, systray, and field widgets must render real icons (see *Web assets & app icons*). **Block capture** if the home-menu shows the generic wireframe cube or repeated `default_icon_app.png` tiles.
+6. **Walk the shot plan** — manually or via a dry-run checklist: every planned PNG must have its target view open, populated, and the feature control visible *before* automating capture.
+7. **Only then capture** — Selenium/`capture_suite_screenshots.py`.
 
 If demo seeding or asset warmup is incomplete, **stop and fix seed/scripts first** — never ship “placeholder” screenshots and iterate later.
 
 # Capture Pipeline (local Odoo + headless Chrome)
 
-1. Create a throwaway Postgres DB (`screenshot_<suite>_<version>`), separate from any `support_*`/`test_*` DB.
-2. Install the target module(s) via the project's docker compose test image (`support/devops/docker-compose.screenshot.19.yml`), per the "Use docker compose always for tests" user rule — do not fall back to a bare host `odoo-bin` (host Python lacks Odoo's deps such as `passlib`).
-   - The compose `odoo` service entrypoint is already `bash -lc`; pass the shell command directly as the `command`/run argument, do NOT wrap it in another `bash -lc '...'` or it hangs reading stdin.
-3. Start Odoo from that same image/DB (`setup_screenshot_stack.sh up` or equivalent), picking a free host port (check with `ss -tlnp`).
-4. Complete the **demo gate** above (enable toggles → seed → verify icons → walk shot plan).
-5. Drive headless `google-chrome` via Selenium (`pip install selenium` in a local venv, e.g. `/tmp/screenshot-venv`) to log in and open each view/action, then `driver.save_screenshot(...)`.
-6. Run **QA reject checks** on every PNG before upload (see below).
-7. Reference scripts: `support/devops/setup_screenshot_stack.sh`, `support/devops/seed_screenshot_env.py`, `support/devops/capture_suite_screenshots.py`, `support/devops/apply_screenshot_legends.py`.
+1. Start the enterprise stand from the hard gate (`env-up.sh demo<N>e`). `support/devops/docker-compose.screenshot.19.yml` and `setup_screenshot_stack.sh` run community Odoo — do not capture there.
+2. Install the target module(s) on that stand. Do not fall back to a host `odoo-bin` (host Python lacks Odoo's deps such as `passlib`).
+3. Complete the **demo gate** above (enterprise stand → install apps → enable toggles → seed → verify icons → walk shot plan).
+4. Drive headless `google-chrome` via Selenium (`pip install selenium` in a local venv, e.g. `/tmp/screenshot-venv`) to log in and open each view/action, then `driver.save_screenshot(...)`.
+5. Run **QA reject checks** on every PNG before upload (see below).
+6. Reference scripts: `support/devops/seed_screenshot_env.py`, `support/devops/capture_suite_screenshots.py`, `support/devops/apply_screenshot_legends.py`.
 
 # Demo data requirements (rich consultant demo, not smoke test)
 
-The throwaway DB must look like a **prepared sales demo**, not a fresh install with one row per model.
+The enterprise stand must look like a **prepared sales demo**, not a fresh install with one row per model.
 
 ## Global demo persona
 
@@ -115,7 +114,7 @@ Each `module.pic` sells **one capability** from the prepublishment’s `module.f
 
 ### Framing
 
-- **Width: 1130px, strict.** Crop/resize raw capture to exactly 1130px wide before upload.
+- **Width: always exactly 1130px.** Crop or resize the raw capture to 1130px wide before upload.
 - Keep **navbar + breadcrumbs** when they anchor the app/context; crop tight only when the dialog itself is self-explanatory **and** trigger context remains visible (stacked modals, composer behind confirm).
 - Prefer **one hero control** per shot; avoid clutter, debug tooltips, and unrelated admin menus.
 
@@ -127,7 +126,7 @@ Workflow:
 
 1. Read prepublishment `module.description.feature_ids` via faOtools MCP (`name`, `subheader`, `sequence`).
 2. Read existing `module.pic` rows and sibling published versions (same or better coverage).
-3. Build a **shot plan table** (feature → PNG → alt_name → seed prerequisites) and get alignment before capture.
+3. Build a **shot plan table** (feature → PNG → name → alt_name → seed prerequisites) and get alignment before capture.
 4. **Minimum:** at least **one strong screenshot per feature section**, plus native suite-only surfaces not covered by dependency duplicates.
 5. **Dependency reuse:** duplicate published dependency PNGs only when quality is good **and** `alt_name`/feature mapping still fits; otherwise **re-capture** in the suite demo DB with proper icons and data.
 6. Link each new `module.pic` to a `feature_id` when the feature section exists.
@@ -161,7 +160,7 @@ When legends are used, follow copy/style/pipeline rules in the sections below (u
 
 ## Pipeline
 
-1. Capture clean PNG (1130px) + `.boxes.json` sidecar where legends may apply.
+1. Capture clean PNG (exactly 1130px wide) + `.boxes.json` sidecar where legends may apply.
 2. Run `apply_screenshot_legends.py` only when the legend meets all copy/anchor rules.
 3. Upload legended PNG when it genuinely helps; otherwise upload the clean capture.
 
@@ -178,6 +177,13 @@ For dependency modules sold separately (`mail_manual_routing`, `internal_thread`
 
 Compare adjacent published descriptions (e.g. 18.0 vs 19.0): match or exceed screenshot count, feature angles, and caption intent. Do not drop a published angle without reason.
 
+# `name` and `alt_name`
+
+Every `module.pic` has a clear `name` and a clear `alt_name`. Both are required. Neither is empty, a file name, or a copy of the other.
+
+- **`name`** — title: what the buyer sees or gets.
+- **`alt_name`** — what the image shows.
+
 # QA checklist (every PNG before upload)
 
 Reject and fix if any check fails:
@@ -189,8 +195,8 @@ Reject and fix if any check fails:
 | Feature | Suite-specific control/action/setting clearly visible |
 | Context | Modals/wizards show what triggered them |
 | User | Olivia Chen (not Administrator) |
-| Size | Exactly 1130px wide final PNG |
-| Caption | `alt_name` matches what a buyer actually sees |
+| Size | Always exactly 1130px wide |
+| Titles | `name` (what the buyer gets) and `alt_name` (what is shown): both filled; not a filename; not copies of each other |
 
 # Translations (hard gate) — titles and alts, not the PNG
 
