@@ -584,7 +584,7 @@ Never store local database credentials, tokens, or connection strings in reposit
 
 ## Serie + bind mounts
 
-`env-up` mounts the shared checkout when it is already on the serie branch, otherwise the worktree that has the branch checked out (usually `_worktrees/<repo>-<branch>`; a detached one does not count). It does not check out the hub. A missing required tree stops the launch. There is no fallback to another serie. `./local/env-serie.sh <serie>` prints those paths and moves nothing.
+`env-up` mounts the shared checkout when it is already on the serie branch, otherwise the worktree that has the branch checked out (usually `_worktrees/<repo>-<branch>`; a detached one does not count). Enterprise for the demo images (16–20 and cloud20) is the exception: `_worktrees/enterprise-<serie>-image`, detached at the commit in the image file `/mnt/extra-addons/enterprise/.faotools-git-rev`, and the nightly job does not move that tree. It does not check out the hub. A missing required tree stops the launch. There is no fallback to another serie. `./local/env-serie.sh <serie>` prints those paths and moves nothing.
 
 A normal launch bind-mounts `faotools_env/addons/runtime` over the image's `/mnt/extra-addons`, so Docker does not copy the baked addon tree. `--no-bind` still gets the copy. Launch does not fetch. Nightly `env-git-daily` (05:00) fast-forwards clean serie trees.
 
