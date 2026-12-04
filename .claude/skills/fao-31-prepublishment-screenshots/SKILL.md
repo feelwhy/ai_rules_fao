@@ -120,6 +120,7 @@ Each `module.pic` sells **one capability** from the prepublishment’s `module.f
 - Keep **navbar + breadcrumbs** when they anchor the app/context; crop tight only when the dialog itself is self-explanatory **and** trigger context remains visible (stacked modals, composer behind confirm).
 - Prefer **one hero control** per shot; avoid clutter, debug tooltips, and unrelated admin menus.
 - A scrollbar at the edge of the frame (the far right or the bottom) is hidden before capture or cropped off, above all in a cropped fragment. Hide only that element's scrollbar (e.g. `.o_kanban_renderer::-webkit-scrollbar{display:none}`), never every scrollbar on the page. A scrollbar inside the frame, such as a side panel's in the middle of the screen, stays.
+- No neighbouring element in the frame, above all a partly cut one: an edge of the next panel, a border line, a sliver of the next row or card, half a button. Crop to the element's own box, or move the crop edge into empty space, wherever possible. Check every edge of the saved PNG for such a strip before upload.
 
 # Credentials in a frame
 
