@@ -118,6 +118,20 @@ Each `module.pic` sells **one capability** from the prepublishment’s `module.f
 - **Width: always exactly 1130px.** Crop or resize the raw capture to 1130px wide before upload.
 - Keep **navbar + breadcrumbs** when they anchor the app/context; crop tight only when the dialog itself is self-explanatory **and** trigger context remains visible (stacked modals, composer behind confirm).
 - Prefer **one hero control** per shot; avoid clutter, debug tooltips, and unrelated admin menus.
+- No scrollbars in a frame, above all in a cropped fragment: hide them before capture (`::-webkit-scrollbar{display:none}`, `scrollbar-width:none`, or Chrome `--hide-scrollbars`), or crop them off.
+
+# Credentials in a frame
+
+- Blur or mask a credential (secret, password, token, key, ID of an account) only when it is not one-off: a real account, our production apps, a key that stays valid.
+- Credentials of one-off apps and accounts made for the recording and deleted afterwards stay as they are. Do not mask them and do not crop the frame to hide them.
+- When it is unclear whether a credential is one-off, ask the owner before you mask or crop. Same rule for video frames (KnowSystem 2143).
+
+# Replacing an image that is already in a page
+
+- Writing new `datas` on the same `ir.attachment` keeps its src `/web/image/<id>-<hash>/<name>`. The hash is the old file's `checksum[:8]`, and Odoo serves that URL `immutable` for a year. Browsers then show the old picture, distorted to the new size (Cloud Storage 20.0 docs, 2026-12-04).
+- After the write, set the hash in every src of that attachment (article body, `description` and `description_arch` alike) to the new `checksum[:8]`. Read the checksum back from the attachment.
+- Check: fetch each src logged out; the file's sha1 starts with the hash in its URL.
+- A reshoot keeps the accepted composition: same width, same context (navbar, folder tree with demo files, a menu over the full screen). Change only what the reshoot was for. Report each frame as before > after, with the check.
 
 # Coverage requirements (suite / bundle modules)
 
