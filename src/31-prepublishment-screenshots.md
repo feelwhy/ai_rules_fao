@@ -118,7 +118,7 @@ Each `module.pic` sells **one capability** from the prepublishment’s `module.f
 - **Width: always exactly 1130px.** Crop or resize the raw capture to 1130px wide before upload.
 - Keep **navbar + breadcrumbs** when they anchor the app/context; crop tight only when the dialog itself is self-explanatory **and** trigger context remains visible (stacked modals, composer behind confirm).
 - Prefer **one hero control** per shot; avoid clutter, debug tooltips, and unrelated admin menus.
-- No scrollbars in a frame, above all in a cropped fragment: hide them before capture (`::-webkit-scrollbar{display:none}`, `scrollbar-width:none`, or Chrome `--hide-scrollbars`), or crop them off.
+- A scrollbar at the edge of the frame (the far right or the bottom) is hidden before capture or cropped off, above all in a cropped fragment. Hide only that element's scrollbar (e.g. `.o_kanban_renderer::-webkit-scrollbar{display:none}`), never every scrollbar on the page. A scrollbar inside the frame, such as a side panel's in the middle of the screen, stays.
 
 # Credentials in a frame
 
