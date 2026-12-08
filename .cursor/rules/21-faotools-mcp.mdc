@@ -14,6 +14,10 @@ alwaysApply: true
 - App releases (`module.release`): follow the skill `33-faotools-release`, which reads article 2137. Do not invent a parallel publish path.
 - A fix plan for a faotools.com ticket starts from the ticket. Read `ai_analysis`, `ai_fix_prompt`, the description, and the chatter notes before writing a plan. If a plan is already there, retell it and check it (series, coverage). Do not write a new one. Every serie the owner named must be in the plan; a missing one is a wrong plan. "Above N" from the owner includes N (ticket 10716, 2026-11-29: every serie from 17.0).
 
+## Customer email: only on an explicit ask (hard ban)
+
+Never send, queue, or trigger an email to a customer or any external address unless the owner explicitly asked to send that email in this chat. "Fix the ticket", "update the ticket data", or "repair the demo" is not that ask. This covers `message_post` with partners, mail templates, `send_mail`, `mail.mail` `send()`, and any method that mails as a side effect (state changes, success paths of demo provisioning). Before such a call, check whether it mails. If it does, write the fields directly without the mail, or stop and ask. Incident 2026-12-08: ticket 10938 asked for a data fix; an agent replayed the demo success path, which posted «[Demo] Demo Opened» to the customer.
+
 ## Files: upload them yourself
 
 The agent uploads every file itself. Never hand a PDF or image to the owner to attach (`linkedin.post` 6 and 7, 2026-11). The steps (inline, pre-signed PUT, binary fields, `requires_bearer_token`) are KnowSystem article 2140 in section `AI` on faotools.com. Read it through MCP before the first upload. Stop unless it is active and in section `AI` (id 157). Do not fall back to the upload page.
