@@ -34,7 +34,7 @@ Work in those trees. Do not `git checkout` the shared hub onto that serie.
 
 - **If the user names repos** (“change tools to 16.0”), report and use only those trees.
 - Single-version repos (rule 4) are never moved unless the user explicitly asks.
-- Do not pull during this command. Nightly `env-git-daily` (05:00) fast-forwards clean serie trees. Say if `env-serie.sh` reports a tree behind its last fetch.
+- Do not pull during this command. Nightly `env-git-daily` (05:00, retried hourly to 22:00) fast-forwards clean serie trees. Say if `env-serie.sh` reports a tree behind its last fetch.
 
 ## Command: “pull changes”
 
