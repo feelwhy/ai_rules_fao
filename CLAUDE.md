@@ -135,9 +135,12 @@ unless the user names them. `odoo` and `enterprise` are the exception: read them
 
 - Every module setting is either `True` (turned on) or `False` (turned off, including "never selected"). No tri-state, no `None`-as-a-third-state handling.
 - Boolean settings backed by `ir.config_parameter` must be declared as plain `fields.Boolean(config_parameter="...")` with **no `default=True`**. An unset/never-saved parameter must read as `False`.
-- Read these parameters as real booleans with `safe_eval`, never by string-comparing to `"True"`/`"False"`:
+- Read these parameters as real booleans, never by string-comparing to `"True"`/`"False"`. The way depends on the serie:
+  - **17.0–19.0:** `safe_eval(icp.get_param(key, "False"))`.
+  - **20.0 and newer:** `icp.get_bool(key)`. An unset parameter reads as `False`. There is no `get_param` in 20.0, so `safe_eval` is not needed. `get_bool` / `set_bool` are typed methods of `ir.config_parameter` (`odoo/addons/base/models/ir_config_parameter.py`), and `res.config.settings` uses them too.
 
 ```python
+# 17.0-19.0
 from odoo.tools.safe_eval import safe_eval
 
 icp = self.env["ir.config_parameter"].sudo()
@@ -146,7 +149,14 @@ if enabled:
     ...
 ```
 
-- Forbidden patterns anywhere in `tools/` modules:
+```python
+# 20.0 and newer
+icp = self.env["ir.config_parameter"].sudo()
+if icp.get_bool("my_module.some_flag"):
+    ...
+```
+
+- Forbidden patterns anywhere in `tools/` modules, on every serie:
   - `get_param(key) == "True"` / `!= "True"`
   - `get_param(key) == "False"` / `!= "False"`
   - `if param is None: return True` (or similar tri-state fallback for a boolean)
