@@ -587,6 +587,7 @@ Never store local database credentials, tokens, or connection strings in reposit
 ## Lifecycle: leave nothing behind
 
 - **Stop what you started.** When this chat is done with a target it launched, `./local/env-down.sh <target>`. Odoo containers are `restart: "no"`; nothing but Postgres, Mailpit and the registry proxy boots with Docker.
+- **Busy target: copy it, do not wait.** Several stands run at once (`faotools_env/local/README.md`, "Locks"). When another chat is testing or changing a target you need, clone its database and filestore into a new database, start your own stack on a free port with the same image and mounts, and register it with `./local/env-review.sh keep <db> --hours N`. Do not wait for the other chat (incident 2026-12-21: a LinkedIn draft sat idle behind another chat's demo20e tests).
 - **No hand-made stacks or databases.** Anything outside the target table is created by a script or registered at once: `./local/env-review.sh keep <db> --hours N`. Unregistered, `env-gc.sh` removes it after 12h.
 - **The creator drops it.** A batch that creates databases drops them in the same batch. `env-up.sh --test` already drops its `test_*` clone. `./local/env-review.sh down <db>` removes a stack completely.
 - **Remove containers with their volume.** `env-down.sh --remove`, `env-review.sh down`, or `docker rm -f -v`. Never `docker compose down` / `rm -v` alone: a container started with `--no-bind`, or an older container, can still leave the baked-addons volume behind. A normal launch does not create one.
