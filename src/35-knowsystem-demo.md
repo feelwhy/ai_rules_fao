@@ -153,6 +153,10 @@ Demo revisions must follow the same contract as the article:
   history is also what makes "Last revision by" believable.
 - A restored revision must be a valid document for its editor type — same wrapper and snippet
   rules as above.
+- **Open every revision on screen** (`34-demo-data` Screen check): the Proposed, Changes, Initial and Attachments tabs. No raw `<p>…</p>`, no empty tab.
+- **The set of revisions is varied.** Edits change different fields: the body (insertions **and** deletions in the middle, not one phrase appended), name, section, tags, attachments, preview, `website_pinned`. The set covers every `editor_type`, website articles included, and every origin (`form`, `website`, `mcp`, `import`), with at least one approval created through the website.
+- **The revision body is a ready `Markup`**, never `Markup` + `str` — the concatenation escapes and shows the tags as text.
+- **Known defect:** for `text` articles the Changes tab shows the whole block as added. Do not use text-article revisions as the main example in videos or docs.
 
 ## Companion modules
 

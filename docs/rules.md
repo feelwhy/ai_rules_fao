@@ -1085,6 +1085,20 @@ Demo must read as if a human prepared a customer database.
 
 The static linter (chunk 4) and runtime tests (chunk 5) enforce this. Until they exist, follow the bar by hand.
 
+### Screen check — a family is not ready until you opened it
+
+Tests and DB counters are not proof. A demo family is not ready until **you** have opened it in a browser on a stand and compared it with the Quality bar: every screen the demo is meant to show (lists, forms, every tab, dialogs), under every role that has data. Related rule: `ai_rules` `06-verify-hypotheses` "UI changes". Incident: KnowSystem B2, 2026-12-19 — handed over on tests and counters alone; the owner found raw `<p>` tags in Proposed, one template edit repeated N times, no website-created approvals, every date at 17:00.
+
+On every screen, check:
+
+- **No raw markup.** No escaped tags (`<p>…</p>` as text), no `Markup` + `str` concatenation, no placeholder text, no empty blocks.
+- **Variety.** Not one template record ×N. Every feature, field, tab, origin and editor/record type the demo is meant to show is covered by at least one record. Edits touch different fields, not only the body.
+- **Human dates.** Working days and hours, varied minutes (not all `17:00`), chronology holds (create < submit < decision, last revision after creation), nothing months old among "new" records, no event stamped before its parent.
+- **Plausible people and roles.** The cast is spread: load and approvals are not the same two people, authors fit the role they play.
+- **Translations.** Every language the template ships shows translated demo text on the same screens.
+
+Before hand-over to the owner, run Challenger (`04-plan-challenge`) on the **quality of the data**, not the code, against this list. The report names the screens walked, per role, with screenshots.
+
 ## Xmlids
 
 - Stable and family-local. Do not rename an existing demo xmlid without a migration reason (noupdate contract).
@@ -1161,7 +1175,7 @@ KnowSystem article records stay English until the multilang decision in that fam
 2. Resolve every absolute id; fix that family's known defects.
 3. Topicality pass (see above): list the ageing records, name the mechanism, add the missing refresher.
 4. Static linter green; `env-up.sh demo19 --test <module>`.
-5. `env-demo-reload.sh demo19 <modules>` into local demo19; user reviews UI.
+5. `env-demo-reload.sh demo19 <modules>` into local demo19. **You** walk every screen under every role (see Screen check), fix what you find, walk again; Challenger on the data; only then the user reviews UI.
 6. Russian `.po` → user reviews; then the other 7 phase-1 languages; then the extended 17.
 
 Stop after each numbered step that needs a user look. Do not publish or swap the production template except on explicit command (`33-faotools-release`; production swap is a later chunk).
@@ -1375,6 +1389,10 @@ Demo revisions must follow the same contract as the article:
   history is also what makes "Last revision by" believable.
 - A restored revision must be a valid document for its editor type — same wrapper and snippet
   rules as above.
+- **Open every revision on screen** (`34-demo-data` Screen check): the Proposed, Changes, Initial and Attachments tabs. No raw `<p>…</p>`, no empty tab.
+- **The set of revisions is varied.** Edits change different fields: the body (insertions **and** deletions in the middle, not one phrase appended), name, section, tags, attachments, preview, `website_pinned`. The set covers every `editor_type`, website articles included, and every origin (`form`, `website`, `mcp`, `import`), with at least one approval created through the website.
+- **The revision body is a ready `Markup`**, never `Markup` + `str` — the concatenation escapes and shows the tags as text.
+- **Known defect:** for `text` articles the Changes tab shows the whole block as added. Do not use text-article revisions as the main example in videos or docs.
 
 ## Companion modules
 
